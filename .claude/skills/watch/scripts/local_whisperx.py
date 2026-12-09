@@ -28,6 +28,8 @@ def settings(cfg=None) -> dict:
         raise ConfigError('WATCH_WHISPERX_DEVICE must be cpu or cuda (CUDA is untested).')
     if cfg['whisperx_compute_type'] not in ('default', 'int8', 'float16', 'float32'):
         raise ConfigError('WATCH_WHISPERX_COMPUTE_TYPE must be default, int8, float16, or float32.')
+    if cfg.get('whisperx_vad', 'silero') not in ('silero', 'pyannote'):
+        raise ConfigError('WATCH_WHISPERX_VAD must be silero or pyannote.')
     batch = positive_number(cfg['whisperx_batch_size'], 'WATCH_WHISPERX_BATCH_SIZE')
     if batch != int(batch):
         raise ConfigError('WATCH_WHISPERX_BATCH_SIZE must be a positive integer.')
@@ -56,7 +58,7 @@ def command(executable: Path, audio: Path, output: Path, cfg: dict) -> list[str]
     cmd = [str(executable), str(audio.resolve()), '--model', cfg['whisperx_model'],
            '--device', cfg['whisperx_device'], '--compute_type', cfg['whisperx_compute_type'],
            '--batch_size', str(cfg['whisperx_batch_size']), '--output_dir', str(output.resolve()),
-           '--output_format', 'json', '--task', 'transcribe', '--no_align', '--vad_method', 'silero', '--verbose', 'False']
+           '--output_format', 'json', '--task', 'transcribe', '--no_align', '--vad_method', cfg.get('whisperx_vad', 'silero'), '--verbose', 'False']
     if cfg['whisperx_language']:
         cmd += ['--language', cfg['whisperx_language']]
     return cmd

@@ -4,9 +4,10 @@
 # Sources: the zips in /mnt/project-files (project threads), else upstream GitHub.
 #
 # Usage:
-#   bash scripts/setup-tools.sh            # quick tools (yt-dlp, earshot, agent-reach, watch)
+#   bash scripts/setup-tools.sh            # quick tools (yt-dlp, earshot, agent-reach, watch + local whisperx)
 #   bash scripts/setup-tools.sh all        # quick tools + OpenMontage (~3-5 min, npm + pip)
 #   bash scripts/setup-tools.sh openmontage
+#   bash scripts/setup-tools.sh whisperx  # local speech-to-text for watch (also part of quick and all)
 # Safe to run again: anything already installed is skipped.
 set -uo pipefail
 
@@ -61,10 +62,27 @@ install_agent_reach() {
 }
 
 setup_watch() {
-  # The skill itself is committed at .claude/skills/watch; this writes its config (local engine, captions only).
-  [ -f "$HOME/.config/watch/.env" ] && { log "watch ok"; return; }
-  python3 "$REPO_DIR/.claude/skills/watch/scripts/setup.py" --engine local --backend none --detail balanced \
-    >/dev/null 2>&1 && log "watch configured" || log "watch setup FAILED"
+  # The skill itself is committed at .claude/skills/watch; this writes its config (local engine).
+  local setup="$REPO_DIR/.claude/skills/watch/scripts/setup.py" envf="$HOME/.config/watch/.env"
+  if [ ! -f "$envf" ]; then
+    python3 "$setup" --engine local --backend none --detail balanced >/dev/null 2>&1 \
+      && log "watch configured" || { log "watch setup FAILED"; return; }
+  fi
+  log "watch ok"
+}
+
+install_whisperx() {
+  # Free local speech-to-text for videos without captions (Korean included), no API key.
+  # ~2 GB download, a few minutes. pyannote VAD ships inside whisperx; silero needs GitHub via torch.hub.
+  local setup="$REPO_DIR/.claude/skills/watch/scripts/setup.py" envf="$HOME/.config/watch/.env"
+  [ -f "$envf" ] || setup_watch
+  grep -q '^WATCH_WHISPERX_VAD=' "$envf" 2>/dev/null || echo 'WATCH_WHISPERX_VAD=pyannote' >> "$envf"
+  if [ -f "$HOME/.cache/watch/whisperx-venv/.deps-ok" ] && grep -q '^WATCH_WHISPER_BACKEND=whisperx' "$envf"; then
+    log "whisperx ok"; return
+  fi
+  log "whisperx: installing local speech-to-text (a few minutes)"
+  python3 "$setup" --backend whisperx --detail balanced >/tmp/watch-whisperx-setup.log 2>&1 \
+    && log "whisperx installed" || log "whisperx FAILED, see /tmp/watch-whisperx-setup.log"
 }
 
 install_openmontage() {
@@ -92,7 +110,8 @@ EOF
 need_uv || { log "uv missing and could not be installed"; exit 0; }
 case "$WHAT" in
   openmontage) install_openmontage ;;
-  all) install_ytdlp; install_earshot; install_agent_reach; setup_watch; install_openmontage ;;
-  *) install_ytdlp; install_earshot; install_agent_reach; setup_watch ;;
+  whisperx) install_whisperx ;;
+  all) install_ytdlp; install_earshot; install_agent_reach; setup_watch; install_whisperx; install_openmontage ;;
+  *) install_ytdlp; install_earshot; install_agent_reach; setup_watch; install_whisperx ;;
 esac
 exit 0
