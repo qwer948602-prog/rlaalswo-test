@@ -77,7 +77,7 @@ install_whisperx() {
   local setup="$REPO_DIR/.claude/skills/watch/scripts/setup.py" envf="$HOME/.config/watch/.env"
   [ -f "$envf" ] || setup_watch
   grep -q '^WATCH_WHISPERX_VAD=' "$envf" 2>/dev/null || echo 'WATCH_WHISPERX_VAD=pyannote' >> "$envf"
-  if [ -f "$HOME/.cache/watch/whisperx-venv/.deps-ok" ] && grep -q '^WATCH_WHISPER_BACKEND=whisperx' "$envf"; then
+  if [ -f "$HOME/.cache/watch/whisperx-venv/.deps-ok" ] && grep -qE '^WATCH_WHISPER_BACKEND="?whisperx' "$envf"; then
     log "whisperx ok"; return
   fi
   log "whisperx: installing local speech-to-text (a few minutes)"
