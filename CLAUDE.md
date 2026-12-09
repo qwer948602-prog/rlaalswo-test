@@ -27,3 +27,7 @@ Notes
   the default silero VAD is fetched from GitHub at run time, which the cloud container cannot reach.
 - YouTube may answer "Sign in to confirm you're not a bot" from cloud IPs; then only a cookies file helps.
 - Ask the user before adding any API key (Gemini for watch, Groq/OpenAI for transcription, OpenMontage providers).
+
+# Business knowledge
+- `knowledge/business/` holds Claude's study notes from YouTube lectures on 경영·회계·재무·마케팅.
+  Read its README.md first when a question is about business, accounting, finance or marketing.
