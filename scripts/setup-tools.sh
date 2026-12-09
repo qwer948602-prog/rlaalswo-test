@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs the five tools this project uses so Claude can run them:
-#   yt-dlp, earshot, graphify, Agent Reach, the watch skill (claude-video), OpenMontage.
+#   yt-dlp, earshot, graphify, craft-anything, Agent Reach, the watch skill (claude-video), OpenMontage.
 # ponytail needs no install: its skills are plain Markdown in .claude/skills/ponytail*.
 # Sources: the zips in /mnt/project-files (project threads), else upstream GitHub.
 #
@@ -56,6 +56,24 @@ install_graphify() {
   command -v graphify >/dev/null 2>&1 && { log "graphify ok"; return; }
   local s; s="$(unzip_src graphify-8.zip graphify-8)"
   uv tool install --force "${s:-graphifyy}" >/dev/null 2>&1 && log "graphify installed" || log "graphify FAILED"
+}
+
+install_craft_anything() {
+  # Reverse-engineering / rebuild workbench (Rust CLI + MCP server). Skill committed at .claude/skills/craft-anything.
+  export PATH="$HOME/.cargo/bin:$PATH"
+  command -v craft-anything-cli >/dev/null 2>&1 && { log "craft-anything ok"; return; }
+  local bin="$PF/tools/craft-anything-cli-linux-x86_64"
+  mkdir -p "$HOME/.cargo/bin"
+  if [ -f "$bin" ] && cp "$bin" "$HOME/.cargo/bin/craft-anything-cli" && chmod +x "$HOME/.cargo/bin/craft-anything-cli" \
+     && craft-anything-cli --version >/dev/null 2>&1; then
+    log "craft-anything installed (prebuilt)"; return
+  fi
+  rm -f "$HOME/.cargo/bin/craft-anything-cli"
+  command -v cargo >/dev/null 2>&1 || { log "craft-anything FAILED (needs Rust 1.97+)"; return; }
+  log "craft-anything: building from source (about 10 minutes)"
+  cargo install --locked --git https://github.com/storytold/craft-anything craft-anything-cli \
+    >/tmp/craft-anything-build.log 2>&1 && log "craft-anything installed" \
+    || log "craft-anything FAILED, see /tmp/craft-anything-build.log"
 }
 
 install_agent_reach() {
@@ -119,7 +137,7 @@ need_uv || { log "uv missing and could not be installed"; exit 0; }
 case "$WHAT" in
   openmontage) install_openmontage ;;
   whisperx) install_whisperx ;;
-  all) install_ytdlp; install_earshot; install_graphify; install_agent_reach; setup_watch; install_whisperx; install_openmontage ;;
-  *) install_ytdlp; install_earshot; install_graphify; install_agent_reach; setup_watch; install_whisperx ;;
+  all) install_ytdlp; install_earshot; install_graphify; install_craft_anything; install_agent_reach; setup_watch; install_whisperx; install_openmontage ;;
+  *) install_ytdlp; install_earshot; install_graphify; install_craft_anything; install_agent_reach; setup_watch; install_whisperx ;;
 esac
 exit 0
