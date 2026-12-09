@@ -31,3 +31,8 @@ Notes
 # Business knowledge
 - `knowledge/business/` holds Claude's study notes from YouTube lectures on 경영·회계·재무·마케팅.
   Read its README.md first when a question is about business, accounting, finance or marketing.
+
+# Vehicle knowledge
+- `knowledge/vehicle/volvo-xc90-2005-2.5t/` holds Claude's notes on the user's car (2005 Volvo XC90 2.5T, P2):
+  specs, maintenance, known problems, OBD/VIDA diagnostics. Read its README.md first for car questions.
+  Never write coding/configuration to the car's modules without the user's explicit go-ahead.
