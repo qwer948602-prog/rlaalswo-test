@@ -16,6 +16,16 @@
 - 학습형 만능 리모컨은 **원본 리모컨이 있어야** 신호를 배울 수 있어 분실 시엔 소용없다 [HR].
 - RTI 화면 본체에는 조작 버튼이 없는 것으로 보이며, 리모컨 없이 화면을 올리고 내리는 방법은 자료에서 찾지 못함.
 
+## 화면이 한 번도 올라온 적 없을 때 (사용자 상황, 2026-12-09)
+- 화면은 리모컨(또는 키패드) 입력으로 올라온다. 리모컨 없이 올리는 방법은 공식 자료에서 못 찾음.
+- 포럼 방법(2013 XC90 사례): 화면 주변 그릴(클립 4개)을 빼고 아래 큰 나사를 풀어 화면 어셈블리를 들어낸 뒤 뒷커버를 열고
+  손으로 기어를 돌려 올림. 플라스틱 기어가 약해 파손 사례가 많아 비추천 [VFU1].
+- 올라오지 않는 흔한 원인: 플라스틱 기어 파손·고착(오래 안 쓰면 더함), 화면 커버와 스피커 그릴 간섭 [TSB][VFU2].
+- **전기형 RTI 본체(MMM, 지도 DVD 플레이어)는 조수석 시트 아래**에 있다는 2004 XC90 사례가 있다. 전기형은 지도 DVD가
+  꽂혀 있어야 동작하고, 본체는 차량에 코딩돼 다른 차 것을 그냥 못 쓴다 [VFU3]. (뒤 천장 패널 쪽에 라디오·GPS 부품이 있다는 다른 사례도 있음 [VF3])
+- 순정 여부 확인: 조수석 시트 아래 디스크 슬롯 달린 볼보 박스 + 지도 DVD 유무, 또는 진단기(VIDA/VDASH)로 RTI/MMM 모듈이 네트워크에 있는지 확인.
+- 실용 판단: 2005 순정 RTI는 한국 지도가 없었을 가능성이 높아(확인 필요), 고쳐도 국내 길안내는 안 될 수 있다.
+
 ## 리모컨
 - RTI 리모컨 품번 **30657371** (V70 II, XC90, S60, S80, XC70 공용으로 중고 판매) [EB].
   구매 전 차량 VIN으로 볼보 서비스센터나 부품상에 호환 확인. 적외선 방식이라 등록(페어링) 절차는 없는 것으로 알려짐(확인 필요).
@@ -26,6 +36,10 @@
   부팅 화면에 VOLVO/RTI가 아니라 국산 내비 로고가 뜨면 그 제품의 리모컨·터치·조그 방식으로 조작해야 한다.
 
 ## 출처
+- [VFU1] https://www.volvoforums.org.uk/forum/technical-topics/xc90-02-15-general/329690-xc90-consol-screen-stuck-down
+- [VFU2] https://www.volvoforums.org.uk/showthread.php?p=1263243 , [TSB] RTI 화면 움직임 TSB(S40/C70) https://manuals.autorepairshq.com/Volvo/2007/S40%20L5-2.4L%20VIN%2039%20B5244S7/Repair%20and%20Diagnosis/Technical%20Service%20Bulletins/Customer%20Interest/Navigation%20-%20Uneven%20RTI%20Display%20Movement
+- [VFU3] https://www.volvoforums.org.uk/forum/technical-topics/xc90-02-15-general/253483-sat-nav-dvd-disc-player-replacement
+- [VF3] https://volvoforums.com/forum/volvo-xc90-9/where-actual-radio-location-2004-xc90-102916/
 - [GH] Volvo RTI 리모컨 LIRC 설정 https://github.com/JM-Lemmi/Volvo-Remotes
 - [JL] 라즈베리파이로 RTI 리모컨 신호 받기 https://blog.julian-lemmerich.de/posts/220701-volvoir/
 - [HR] https://mail.hifi-remote.com/forums/viewtopic.php?p=78063
