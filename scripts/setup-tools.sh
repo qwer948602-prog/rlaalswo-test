@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Installs the five tools this project uses so Claude can run them:
-#   yt-dlp, earshot, Agent Reach, the watch skill (claude-video), OpenMontage.
+#   yt-dlp, earshot, graphify, Agent Reach, the watch skill (claude-video), OpenMontage.
+# ponytail needs no install: its skills are plain Markdown in .claude/skills/ponytail*.
 # Sources: the zips in /mnt/project-files (project threads), else upstream GitHub.
 #
 # Usage:
@@ -48,6 +49,13 @@ install_earshot() {
   local s; s="$(unzip_src earshot-main.zip earshot-main)"
   uv tool install --force "${s:-earshot @ git+https://github.com/Leonxlnx/earshot}" >/dev/null 2>&1 \
     && log "earshot installed" || log "earshot FAILED"
+}
+
+install_graphify() {
+  # Code -> knowledge graph (tree-sitter, local, no LLM for code). The skill is committed at .claude/skills/graphify.
+  command -v graphify >/dev/null 2>&1 && { log "graphify ok"; return; }
+  local s; s="$(unzip_src graphify-8.zip graphify-8)"
+  uv tool install --force "${s:-graphifyy}" >/dev/null 2>&1 && log "graphify installed" || log "graphify FAILED"
 }
 
 install_agent_reach() {
@@ -111,7 +119,7 @@ need_uv || { log "uv missing and could not be installed"; exit 0; }
 case "$WHAT" in
   openmontage) install_openmontage ;;
   whisperx) install_whisperx ;;
-  all) install_ytdlp; install_earshot; install_agent_reach; setup_watch; install_whisperx; install_openmontage ;;
-  *) install_ytdlp; install_earshot; install_agent_reach; setup_watch; install_whisperx ;;
+  all) install_ytdlp; install_earshot; install_graphify; install_agent_reach; setup_watch; install_whisperx; install_openmontage ;;
+  *) install_ytdlp; install_earshot; install_graphify; install_agent_reach; setup_watch; install_whisperx ;;
 esac
 exit 0
