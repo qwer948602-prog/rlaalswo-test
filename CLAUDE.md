@@ -37,6 +37,10 @@ Notes
 - `knowledge/business/` holds Claude's study notes from YouTube lectures on 경영·회계·재무·마케팅.
   Read its README.md first when a question is about business, accounting, finance or marketing.
 
+# Freight 지입 knowledge
+- `knowledge/trucking-jiip/` holds Claude's notes on Korean freight 지입제 (지입차주·지입사/운수사, 위수탁 계약, 번호판,
+  사기 유형, 세금, 운수사 운영). Read its README.md first for 화물·지입 questions.
+
 # Vehicle knowledge
 - `knowledge/vehicle/volvo-xc90-2005-2.5t/` holds Claude's notes on the user's car (2005 Volvo XC90 2.5T, P2):
   specs, maintenance, known problems, OBD/VIDA diagnostics. Read its README.md first for car questions.
