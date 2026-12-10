@@ -5,7 +5,7 @@ Claude가 웹과 유튜브로 공부한 차량 노트입니다. 이 차(차량 �
 정비 매뉴얼(VIDA)이나 부품 카탈로그로 다시 확인합니다.
 
 ## 한눈에 보는 차량
-- 1세대 XC90 (2002~2014, 2007·2012 페이스리프트). 플랫폼 P2 (S60, V70, XC70, S80와 공유).
+- 1세대 XC90 (2002~2014, 2007·2012 페이스리프트). **사용자 차는 전기형(2007 페이스리프트 이전)**, 순정 팝업 내비(RTI) 장착, RTI 리모컨 분실(2026-12 기준). 플랫폼 P2 (S60, V70, XC70, S80와 공유).
 - 엔진 B5254T2: 2.5L 직렬 5기통 저압 터보 + 인터쿨러, 가변밸브타이밍. 약 208~210마력, 32.6kgm(320Nm, 1,500~4,500rpm).
 - 변속기: 아이신 AW55-50/51SN 5단 자동(Geartronic). (T6의 GM 4T65 4단과 다르다. 고장이 잦은 건 주로 T6 쪽.)
 - 구동: 전자식 AWD (앵글기어 → 프로펠러샤프트 → 할덱스 커플링 → 후륜 디퍼렌셜). 국내 2.5T는 대부분 AWD.
@@ -19,6 +19,7 @@ Claude가 웹과 유튜브로 공부한 차량 노트입니다. 이 차(차량 �
 | [powertrain.md](powertrain.md) | 엔진(PCV·터보·스로틀), AW55-50 변속기, AWD(앵글기어·할덱스) 구조와 약점 |
 | [electrical-and-modules.md](electrical-and-modules.md) | 제어 모듈(CEM 등), CAN 네트워크, OBD 단자 핀, 키·이모빌라이저 |
 | [known-problems-and-recalls.md](known-problems-and-recalls.md) | 고질병(증상·원인·대처), 고장코드(DTC), 리콜 |
+| [infotainment-rti.md](infotainment-rti.md) | 순정 팝업 내비(RTI) 조작, 리모컨 없이 쓰는 법, 리모컨 품번 |
 | [obd-diagnostics-and-coding.md](obd-diagnostics-and-coding.md) | ELM327 vs VIDA+DiCE vs VDASH, 할 수 있는 코딩/적응값 초기화, 위험, Claude가 실제로 연결하려면 필요한 것 |
 
 ## 차량 정보에서 아직 모르는 것 (사용자에게 확인하면 노트 갱신)
