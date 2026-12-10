@@ -20,6 +20,7 @@ Claude가 웹과 유튜브로 공부한 차량 노트입니다. 이 차(차량 �
 | [electrical-and-modules.md](electrical-and-modules.md) | 제어 모듈(CEM 등), CAN 네트워크, OBD 단자 핀, 키·이모빌라이저 |
 | [known-problems-and-recalls.md](known-problems-and-recalls.md) | 고질병(증상·원인·대처), 고장코드(DTC), 리콜 |
 | [infotainment-rti.md](infotainment-rti.md) | 순정 팝업 내비(RTI) 조작, 리모컨 없이 쓰는 법, 리모컨 품번 |
+| [ir-remote/](ir-remote/README.md) | 휴대폰 IR로 RTI 리모컨 신호 쏘기: 앱용 코드 파일(.ir, Pronto), 필요한 장비, 차에서 시험 순서 |
 | [obd-diagnostics-and-coding.md](obd-diagnostics-and-coding.md) | ELM327 vs VIDA+DiCE vs VDASH, 할 수 있는 코딩/적응값 초기화, 위험, Claude가 실제로 연결하려면 필요한 것 |
 
 ## 차량 정보에서 아직 모르는 것 (사용자에게 확인하면 노트 갱신)
