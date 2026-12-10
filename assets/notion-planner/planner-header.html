@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>생산성 플래너 헤더</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#0b0d0c;color:#e9efe9;font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;overflow:hidden}
+  .wrap{position:relative;width:100%;min-height:100vh;background:#0b0d0c}
+  canvas{display:block;width:100%;height:190px;image-rendering:pixelated;image-rendering:crisp-edges}
+  .fade{position:absolute;left:0;right:0;top:150px;height:40px;background:linear-gradient(to bottom,rgba(11,13,12,0),#0b0d0c)}
+  .panel{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:28px;padding:4px 32px 28px;align-items:center}
+  .title{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:700;letter-spacing:-.4px;color:#f2f6f2}
+  .title .leaf{font-size:32px;filter:drop-shadow(0 0 6px rgba(120,220,120,.35))}
+  .date{margin-top:8px;font-size:16px;color:#a9bcab;font-weight:500}
+  .clock{display:flex;align-items:center;gap:8px;margin-top:16px}
+  .digit{background:#f4f4f2;color:#0b0d0c;font-weight:800;font-size:54px;line-height:1;padding:10px 10px 8px;border-radius:8px;min-width:86px;text-align:center;font-variant-numeric:tabular-nums;position:relative;box-shadow:0 3px 0 #9aa39c}
+  .digit::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.18)}
+  .colon{font-size:40px;font-weight:800;color:#f4f4f2;animation:blink 1s steps(2,start) infinite}
+  @keyframes blink{to{visibility:hidden}}
+  .label{font-size:13px;letter-spacing:1px;font-weight:700;color:#7fd38a;text-transform:uppercase;margin-bottom:6px}
+  .wx .now{font-size:20px;color:#f2f6f2;font-weight:700;margin-bottom:14px}
+  .days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center}
+  .day{background:#151a17;border:1px solid #233026;border-radius:10px;padding:8px 2px}
+  .day b{display:block;font-size:14px;color:#c4d3c6;font-weight:700}
+  .day i{display:block;font-style:normal;font-size:24px;margin:4px 0}
+  .day span{font-size:13px;color:#e9efe9;font-weight:600}
+  .quote{background:#151a17;border:1px solid #233026;border-left:4px solid #7fd38a;border-radius:12px;padding:18px 20px}
+  .quote p{font-size:19px;line-height:1.5;font-weight:600;color:#f2f6f2;word-break:keep-all}
+  .quote small{display:block;margin-top:10px;font-size:14px;color:#a9bcab}
+  @media (max-width:820px){
+    .panel{grid-template-columns:1fr;gap:20px;padding:4px 18px 22px}
+    .digit{font-size:44px;min-width:72px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="scene" width="320" height="76" aria-label="픽셀 정글 배너"></canvas>
+  <div class="fade"></div>
+  <div class="panel">
+    <div>
+      <div class="title"><span class="leaf">🌿</span>궁극의 생산성 플래너</div>
+      <div class="date" id="date"></div>
+      <div class="clock" aria-live="off">
+        <div class="digit" id="hh">00</div><div class="colon">:</div>
+        <div class="digit" id="mm">00</div><div class="colon">:</div>
+        <div class="digit" id="ss">00</div>
+      </div>
+    </div>
+    <div class="wx">
+      <div class="label">서울 날씨</div>
+      <div class="now" id="now">날씨 불러오는 중…</div>
+      <div class="days" id="days"></div>
+    </div>
+    <div>
+      <div class="label">오늘의 한마디</div>
+      <div class="quote"><p id="qt"></p><small id="qa"></small></div>
+    </div>
+  </div>
+</div>
+<script>
+const Q=[["작게 시작하고, 매일 이어가세요.","꾸준함이 재능을 이깁니다"],["오늘 할 일 3가지만 끝내도 충분해요.","선택과 집중"],["완벽보다 완료가 먼저입니다.","일단 시작하기"],["미래는 오늘 무엇을 하느냐에 달려 있다.","마하트마 간디"],["시작이 반이다.","한국 속담"],["천 리 길도 한 걸음부터.","한국 속담"],["집중은 '아니오'라고 말하는 것에서 시작된다.","선택의 기술"]];
+const q=Q[new Date().getDate()%Q.length];document.getElementById("qt").textContent=q[0];document.getElementById("qa").textContent="— "+q[1];
+/* ---------- 시계 ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const WD=["일","월","화","수","목","금","토"];
+function tick(){
+  const d=new Date();
+  hh.textContent=pad(d.getHours());mm.textContent=pad(d.getMinutes());ss.textContent=pad(d.getSeconds());
+  date.textContent=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+}
+tick();setInterval(tick,1000);
+
+/* ---------- 날씨 (Open-Meteo, 키 불필요) ---------- */
+const ICON=c=>c===0?"☀️":c<=2?"🌤️":c===3?"☁️":c<=48?"🌫️":c<=67?"🌧️":c<=77?"❄️":c<=82?"🌦️":c<=86?"🌨️":"⛈️";
+const DESC=c=>c===0?"맑음":c<=2?"구름 조금":c===3?"흐림":c<=48?"안개":c<=67?"비":c<=77?"눈":c<=82?"소나기":c<=86?"눈 소나기":"뇌우";
+fetch("https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul&forecast_days=5")
+ .then(r=>r.json()).then(j=>{
+   now.textContent=`지금 ${Math.round(j.current.temperature_2m)}°C · ${DESC(j.current.weather_code)}`;
+   days.innerHTML=j.daily.time.map((t,i)=>{
+     const wd=WD[new Date(t+"T00:00:00+09:00").getDay()];
+     return `<div class="day"><b>${i===0?"오늘":wd}</b><i>${ICON(j.daily.weather_code[i])}</i><span>${Math.round(j.daily.temperature_2m_max[i])}° / ${Math.round(j.daily.temperature_2m_min[i])}°</span></div>`;
+   }).join("");
+ }).catch(()=>{now.textContent="날씨 정보를 불러올 수 없어요";});
+
+/* ---------- 픽셀 정글 (직접 그린 절차적 아트) ---------- */
+const cv=document.getElementById("scene"),g=cv.getContext("2d");
+const W=cv.width,H=cv.height;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const P={sky1:"#0f2a1f",sky2:"#1d4a33",far:"#173d2a",mid:"#24603a",leaf1:"#2f7d3f",leaf2:"#45a04c",leaf3:"#7cc35a",leaf4:"#b6e07a",wood:"#5a3a22",wood2:"#7a5232",pot:"#a4552f",pot2:"#c8713f",light:"#e8f7c8"};
+function px(x,y,c){g.fillStyle=c;g.fillRect(x|0,y|0,1,1)}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x|0,y|0,w|0,h|0)}
+function blob(cx,cy,r,cols){for(let y=-r;y<=r;y++)for(let x=-r*1.4;x<=r*1.4;x++){const d=(x*x)/(1.96)+y*y;if(d<=r*r&&rnd()>.12){const k=y<-r/3?3:y<0?2:y<r/2?1:0;px(cx+x,cy+y,cols[Math.min(cols.length-1,k+(rnd()>.8?1:0))])}}}
+function plant(x,base,h){rect(x-3,base-4,7,5,P.pot);rect(x-3,base-4,7,1,P.pot2);
+  for(let i=0;i<h;i++){px(x,base-5-i,P.leaf1);if(i%2===0){const s=rnd()>.5?1:-1;for(let k=1;k<4;k++)px(x+s*k,base-5-i-(k>>1),k<3?P.leaf2:P.leaf3)}}}
+function scene(){
+  seed=7;
+  for(let y=0;y<H;y++){const t=y/H;g.fillStyle=t<.5?P.sky2:P.sky1;g.fillRect(0,y,W,1)}
+  for(let i=0;i<40;i++)blob(rnd()*W,rnd()*26,3+rnd()*5,[P.far,P.far,P.mid,P.mid]);
+  // 창문 빛
+  for(let i=0;i<5;i++){const x=150+i*30;rect(x,8,22,30,"#2f6b45");rect(x+1,9,20,28,"#3d8a55");for(let k=0;k<20;k++)px(x+1+rnd()*20,9+rnd()*28,P.light)}
+  // 선반 (왼쪽)
+  for(const y of [30,52]){rect(6,y,110,3,P.wood);rect(6,y,110,1,P.wood2)}
+  rect(8,10,3,62,P.wood);rect(110,10,3,62,P.wood);
+  for(let i=0;i<7;i++)plant(18+i*14,30,4+rnd()*8|0);
+  for(let i=0;i<7;i++)plant(16+i*14,52,4+rnd()*10|0);
+  // 오른쪽 큰 덤불
+  for(let i=0;i<26;i++)blob(200+rnd()*120,30+rnd()*46,3+rnd()*6,[P.leaf1,P.leaf2,P.leaf3,P.leaf4]);
+  for(let i=0;i<14;i++)blob(rnd()*W,66+rnd()*10,3+rnd()*4,[P.mid,P.leaf1,P.leaf2,P.leaf3]);
+}
+const vines=[];for(let i=0;i<16;i++)vines.push({x:Math.random()*W,l:8+Math.random()*26,p:Math.random()*6});
+const flies=[];for(let i=0;i<14;i++)flies.push({x:Math.random()*W,y:Math.random()*H,p:Math.random()*6});
+let base=null;
+function frame(t){
+  if(!base){scene();base=g.getImageData(0,0,W,H)}
+  g.putImageData(base,0,0);
+  const s=t/1000;
+  for(const v of vines)for(let k=0;k<v.l;k++){const dx=Math.sin(s*.8+v.p+k*.15)*k*.06;px(v.x+dx,k,k%4===0?P.leaf3:P.leaf1);if(k%5===2)px(v.x+dx+1,k,P.leaf2)}
+  for(const f of flies){const a=(Math.sin(s*2+f.p)+1)/2;if(a>.55){g.fillStyle=`rgba(232,247,200,${a})`;g.fillRect((f.x+Math.sin(s*.3+f.p)*6)|0,(f.y+Math.cos(s*.4+f.p)*3)|0,1,1)}}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
